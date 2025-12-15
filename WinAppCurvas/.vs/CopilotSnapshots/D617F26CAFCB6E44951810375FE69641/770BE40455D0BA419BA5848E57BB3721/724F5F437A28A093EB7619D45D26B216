@@ -1,0 +1,135 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace WinAppCurvas
+{
+    public partial class frmBezier : Form
+    {
+        private BezierCurve curvaBezier;
+        private float t = 0.0f;
+        private bool animando = false;
+        private int direccion = 1;
+        private bool mostrarPasos = true;
+
+        public frmBezier()
+        {
+            InitializeComponent();
+            this.DoubleBuffered = true;
+            curvaBezier = new BezierCurve();
+            lblInfo.Text = "Haga clic para agregar puntos (necesita 4 para Bézier)";
+        }
+
+        private void pictureBox1_MouseClick(object sender, MouseEventArgs e)
+        {
+            if (curvaBezier.NumeroPuntos < 4)
+            {
+                curvaBezier.AgregarPunto(e.X, e.Y);
+                ActualizarInfo();
+                pictureBox1.Invalidate();
+            }
+        }
+
+        private void pictureBox1_Paint(object sender, PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+            DibujarPuntosYPoligono(g, curvaBezier.PuntosControl);
+
+            if (curvaBezier.EsCubica)
+            {
+                DibujarCurvaBezier(g);
+                if (mostrarPasos) DibujarDeCasteljau(g, t);
+            }
+        }
+
+        private void DibujarPuntosYPoligono(Graphics g, List<PointF> puntos)
+        {
+            for (int i = 0; i < puntos.Count; i++)
+            {
+                var p = puntos[i];
+                g.FillEllipse(Brushes.Red, p.X - 5, p.Y - 5, 10, 10);
+                g.DrawString("P" + i, new Font("Arial", 10, FontStyle.Bold), Brushes.Black, p.X + 8, p.Y - 8);
+            }
+            if (puntos.Count > 1)
+            {
+                using (Pen penControl = new Pen(Color.LightGray, 1))
+                {
+                    penControl.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
+                    for (int i = 0; i < puntos.Count - 1; i++)
+                    {
+                        g.DrawLine(penControl, puntos[i], puntos[i + 1]);
+                    }
+                }
+            }
+        }
+
+        private void DibujarCurvaBezier(Graphics g)
+        {
+            var puntosCurva = curvaBezier.GenerarCurva(120);
+            if (puntosCurva.Count > 1)
+            {
+                using (Pen penCurva = new Pen(Color.Blue, 2))
+                {
+                    g.DrawCurve(penCurva, puntosCurva.ToArray());
+                }
+            }
+        }
+
+        private void DibujarDeCasteljau(Graphics g, float t)
+        {
+            var niveles = curvaBezier.CalcularNivelesDeCasteljau(t);
+            Color[] colores = { Color.Green, Color.Orange, Color.Purple };
+            for (int nivel = 1; nivel < niveles.Count; nivel++)
+            {
+                Color color = colores[(nivel - 1) % colores.Length];
+                using (Pen pen = new Pen(color, 2)) { pen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dot;
+                    for (int i = 0; i < niveles[nivel].Count; i++)
+                    {
+                        g.DrawLine(pen, niveles[nivel - 1][i], niveles[nivel][i]);
+                        g.DrawLine(pen, niveles[nivel - 1][i + 1], niveles[nivel][i]);
+                    }
+                }
+                foreach (PointF p in niveles[nivel])
+                {
+                    g.FillEllipse(new SolidBrush(color), p.X - 4, p.Y - 4, 8, 8);
+                    g.DrawEllipse(Pens.Black, p.X - 4, p.Y - 4, 8, 8);
+                }
+            }
+            if (niveles.Count > 0 && niveles[niveles.Count - 1].Count > 0)
+            {
+                PointF puntoFinal = niveles[niveles.Count - 1][0];
+                g.FillEllipse(Brushes.Blue, puntoFinal.X - 6, puntoFinal.Y - 6, 12, 12);
+                g.DrawEllipse(new Pen(Color.DarkBlue, 2), puntoFinal.X - 6, puntoFinal.Y - 6, 12, 12);
+            }
+        }
+
+        private void trackBarT_Scroll(object sender, EventArgs e)
+        {
+            t = trackBarT.Value / 100.0f; lblT.Text = string.Format("t = {0:0.00}", t); pictureBox1.Invalidate();
+        }
+        private void btnLimpiar_Click(object sender, EventArgs e)
+        {
+            curvaBezier.Limpiar(); trackBarT.Value = 0; t = 0.0f; animando = false; timer1.Stop(); btnAnimar.Text = "Animar"; ActualizarInfo(); pictureBox1.Invalidate();
+        }
+        private void btnAnimar_Click(object sender, EventArgs e)
+        {
+            if (!curvaBezier.EsCubica) { MessageBox.Show("Necesitas 4 puntos de control para animar.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            animando = !animando; if (animando) { btnAnimar.Text = "Detener"; timer1.Start(); } else { btnAnimar.Text = "Animar"; timer1.Stop(); }
+        }
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            trackBarT.Value += direccion; if (trackBarT.Value >= trackBarT.Maximum) direccion = -1; else if (trackBarT.Value <= trackBarT.Minimum) direccion = 1; t = trackBarT.Value / 100.0f; lblT.Text = string.Format("t = {0:0.00}", t); pictureBox1.Invalidate();
+        }
+        private void chkMostrarPasos_CheckedChanged(object sender, EventArgs e)
+        {
+            mostrarPasos = chkMostrarPasos.Checked; pictureBox1.Invalidate();
+        }
+        private void ActualizarInfo()
+        {
+            lblInfo.Text = string.Format("Puntos Bézier: {0}/4", curvaBezier.NumeroPuntos);
+        }
+    }
+}

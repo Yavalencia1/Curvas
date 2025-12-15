@@ -1,0 +1,209 @@
+﻿namespace WinAppCurvas
+{
+    partial class frmBezier
+    {
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.trackBarT = new System.Windows.Forms.TrackBar();
+            this.btnLimpiar = new System.Windows.Forms.Button();
+            this.btnAnimar = new System.Windows.Forms.Button();
+            this.lblInfo = new System.Windows.Forms.Label();
+            this.lblT = new System.Windows.Forms.Label();
+            this.chkMostrarPasos = new System.Windows.Forms.CheckBox();
+            this.timer1 = new System.Windows.Forms.Timer();
+            this.cmbTipoCurva = new System.Windows.Forms.ComboBox();
+            this.cmbVarianteBSpline = new System.Windows.Forms.ComboBox();
+            this.lblTipoCurva = new System.Windows.Forms.Label();
+            this.lblVariante = new System.Windows.Forms.Label();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trackBarT)).BeginInit();
+            this.SuspendLayout();
+            // 
+            // pictureBox1
+            // 
+            this.pictureBox1.BackColor = System.Drawing.Color.White;
+            this.pictureBox1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pictureBox1.Location = new System.Drawing.Point(12, 12);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(800, 600);
+            this.pictureBox1.TabIndex = 0;
+            this.pictureBox1.TabStop = false;
+            this.pictureBox1.Paint += new System.Windows.Forms.PaintEventHandler(this.pictureBox1_Paint);
+            this.pictureBox1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.pictureBox1_MouseClick);
+            // 
+            // trackBarT
+            // 
+            this.trackBarT.Location = new System.Drawing.Point(12, 630);
+            this.trackBarT.Maximum = 100;
+            this.trackBarT.Name = "trackBarT";
+            this.trackBarT.Size = new System.Drawing.Size(460, 45);
+            this.trackBarT.TabIndex = 1;
+            this.trackBarT.TickFrequency = 5;
+            this.trackBarT.Scroll += new System.EventHandler(this.trackBarT_Scroll);
+            // 
+            // btnLimpiar
+            // 
+            this.btnLimpiar.Location = new System.Drawing.Point(744, 630);
+            this.btnLimpiar.Name = "btnLimpiar";
+            this.btnLimpiar.Size = new System.Drawing.Size(90, 30);
+            this.btnLimpiar.TabIndex = 2;
+            this.btnLimpiar.Text = "Limpiar";
+            this.btnLimpiar.UseVisualStyleBackColor = true;
+            this.btnLimpiar.Click += new System.EventHandler(this.btnLimpiar_Click);
+            // 
+            // btnAnimar
+            // 
+            this.btnAnimar.Location = new System.Drawing.Point(648, 630);
+            this.btnAnimar.Name = "btnAnimar";
+            this.btnAnimar.Size = new System.Drawing.Size(90, 30);
+            this.btnAnimar.TabIndex = 3;
+            this.btnAnimar.Text = "Animar";
+            this.btnAnimar.UseVisualStyleBackColor = true;
+            this.btnAnimar.Click += new System.EventHandler(this.btnAnimar_Click);
+            // 
+            // lblInfo
+            // 
+            this.lblInfo.AutoSize = true;
+            this.lblInfo.Location = new System.Drawing.Point(12, 690);
+            this.lblInfo.Name = "lblInfo";
+            this.lblInfo.Size = new System.Drawing.Size(253, 13);
+            this.lblInfo.TabIndex = 4;
+            this.lblInfo.Text = "Haga clic en 4 puntos para crear la curva";
+            // 
+            // lblT
+            // 
+            this.lblT.AutoSize = true;
+            this.lblT.Location = new System.Drawing.Point(12, 615);
+            this.lblT.Name = "lblT";
+            this.lblT.Size = new System.Drawing.Size(46, 13);
+            this.lblT.TabIndex = 5;
+            this.lblT.Text = "t = 0.00";
+            // 
+            // chkMostrarPasos
+            // 
+            this.chkMostrarPasos.AutoSize = true;
+            this.chkMostrarPasos.Checked = true;
+            this.chkMostrarPasos.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkMostrarPasos.Location = new System.Drawing.Point(648, 670);
+            this.chkMostrarPasos.Name = "chkMostrarPasos";
+            this.chkMostrarPasos.Size = new System.Drawing.Size(182, 17);
+            this.chkMostrarPasos.TabIndex = 6;
+            this.chkMostrarPasos.Text = "Mostrar pasos del algoritmo";
+            this.chkMostrarPasos.UseVisualStyleBackColor = true;
+            this.chkMostrarPasos.CheckedChanged += new System.EventHandler(this.chkMostrarPasos_CheckedChanged);
+            // 
+            // timer1
+            // 
+            this.timer1.Interval = 30;
+            this.timer1.Tick += new System.EventHandler(this.timer1_Tick);
+            // 
+            // cmbTipoCurva
+            // 
+            this.cmbTipoCurva.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbTipoCurva.FormattingEnabled = true;
+            this.cmbTipoCurva.Items.AddRange(new object[] {
+            "Bezier",
+            "B-Spline"});
+            this.cmbTipoCurva.Location = new System.Drawing.Point(484, 630);
+            this.cmbTipoCurva.Name = "cmbTipoCurva";
+            this.cmbTipoCurva.Size = new System.Drawing.Size(150, 21);
+            this.cmbTipoCurva.TabIndex = 7;
+            this.cmbTipoCurva.SelectedIndexChanged += new System.EventHandler(this.cmbTipoCurva_SelectedIndexChanged);
+            // 
+            // cmbVarianteBSpline
+            // 
+            this.cmbVarianteBSpline.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbVarianteBSpline.FormattingEnabled = true;
+            this.cmbVarianteBSpline.Items.AddRange(new object[] {
+            "Cúbica Open Uniform",
+            "Cúbica Periódica"});
+            this.cmbVarianteBSpline.Location = new System.Drawing.Point(484, 670);
+            this.cmbVarianteBSpline.Name = "cmbVarianteBSpline";
+            this.cmbVarianteBSpline.Size = new System.Drawing.Size(150, 21);
+            this.cmbVarianteBSpline.TabIndex = 8;
+            this.cmbVarianteBSpline.SelectedIndexChanged += new System.EventHandler(this.cmbVarianteBSpline_SelectedIndexChanged);
+            // 
+            // lblTipoCurva
+            // 
+            this.lblTipoCurva.AutoSize = true;
+            this.lblTipoCurva.Location = new System.Drawing.Point(484, 614);
+            this.lblTipoCurva.Name = "lblTipoCurva";
+            this.lblTipoCurva.Size = new System.Drawing.Size(66, 13);
+            this.lblTipoCurva.TabIndex = 9;
+            this.lblTipoCurva.Text = "Tipo Curva:";
+            // 
+            // lblVariante
+            // 
+            this.lblVariante.AutoSize = true;
+            this.lblVariante.Location = new System.Drawing.Point(484, 654);
+            this.lblVariante.Name = "lblVariante";
+            this.lblVariante.Size = new System.Drawing.Size(102, 13);
+            this.lblVariante.TabIndex = 10;
+            this.lblVariante.Text = "Variante B-Spline:";
+            // 
+            // frmBezier
+            // 
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.ClientSize = new System.Drawing.Size(848, 715);
+            this.Controls.Add(this.lblVariante);
+            this.Controls.Add(this.lblTipoCurva);
+            this.Controls.Add(this.cmbVarianteBSpline);
+            this.Controls.Add(this.cmbTipoCurva);
+            this.Controls.Add(this.chkMostrarPasos);
+            this.Controls.Add(this.lblT);
+            this.Controls.Add(this.lblInfo);
+            this.Controls.Add(this.btnAnimar);
+            this.Controls.Add(this.btnLimpiar);
+            this.Controls.Add(this.trackBarT);
+            this.Controls.Add(this.pictureBox1);
+            this.Name = "frmBezier";
+            this.Text = "Curvas: Bézier y B-Spline";
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trackBarT)).EndInit();
+            this.ResumeLayout(false);
+            this.PerformLayout();
+
+        }
+
+        #endregion
+
+        private System.Windows.Forms.PictureBox pictureBox1;
+        private System.Windows.Forms.TrackBar trackBarT;
+        private System.Windows.Forms.Button btnLimpiar;
+        private System.Windows.Forms.Button btnAnimar;
+        private System.Windows.Forms.Label lblInfo;
+        private System.Windows.Forms.Label lblT;
+        private System.Windows.Forms.CheckBox chkMostrarPasos;
+        private System.Windows.Forms.Timer timer1;
+        private System.Windows.Forms.ComboBox cmbTipoCurva;
+        private System.Windows.Forms.ComboBox cmbVarianteBSpline;
+        private System.Windows.Forms.Label lblTipoCurva;
+        private System.Windows.Forms.Label lblVariante;
+    }
+}

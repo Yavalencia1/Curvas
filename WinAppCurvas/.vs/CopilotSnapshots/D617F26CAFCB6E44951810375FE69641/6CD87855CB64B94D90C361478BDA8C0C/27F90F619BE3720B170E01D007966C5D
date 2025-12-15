@@ -1,0 +1,442 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Drawing;
+
+namespace WinAppCurvas
+{
+    /// <summary>
+    /// Implementa curvas B-Spline cúbicas usando el algoritmo de De Boor
+    /// </summary>
+    public class BSplineCurve
+    {
+        public enum BSplineVariant
+        {
+            CubicaOpenUniform,
+            CubicaPeriodica
+        }
+
+        #region Propiedades
+
+        public List<PointF> PuntosControl { get; private set; } = new List<PointF>();
+        public BSplineVariant Variante { get; set; } = BSplineVariant.CubicaOpenUniform;
+        public int Grado { get; set; } = 3; // Grado 3 = curva cúbica
+
+        public int NumeroPuntos => PuntosControl.Count;
+        public bool EsValida => PuntosControl.Count >= Grado + 1; // Mínimo 4 puntos para cúbica
+
+        #endregion
+
+        #region Métodos Públicos
+
+        public void AgregarPunto(PointF p) => PuntosControl.Add(p);
+        public void AgregarPunto(float x, float y) => PuntosControl.Add(new PointF(x, y));
+        public void Limpiar() => PuntosControl.Clear();
+
+        /// <summary>
+        /// Genera la curva B-Spline evaluando puntos usando el algoritmo de De Boor
+        /// </summary>
+        /// <param name="numPuntos">Número de puntos a evaluar</param>
+        /// <returns>Lista de puntos de la curva</returns>
+        public List<PointF> GenerarCurva(int numPuntos = 200)
+        {
+            var puntos = new List<PointF>();
+            if (!EsValida) return puntos;
+
+            var nudos = GenerarVectorNudos();
+            var (tMin, tMax) = ObtenerDominioParametrico(nudos);
+
+            // Generar puntos en el dominio paramétrico válido
+            for (int i = 0; i <= numPuntos; i++)
+            {
+                float t = tMin + (tMax - tMin) * (i / (float)numPuntos);
+                try
+                {
+                    var punto = EvaluarPunto(t, nudos);
+                    puntos.Add(punto);
+                }
+                catch
+                {
+                    // Evitar errores numéricos en los extremos
+                    continue;
+                }
+            }
+            return puntos;
+        }
+
+        /// <summary>
+        /// Evalúa un punto específico en la curva B-Spline
+        /// </summary>
+        /// <param name="t">Parámetro t en el dominio válido</param>
+        /// <returns>Punto evaluado</returns>
+        public PointF EvaluarPunto(float t)
+        {
+            if (!EsValida)
+                throw new InvalidOperationException("Se necesitan al menos " + (Grado + 1) + " puntos de control");
+
+            var nudos = GenerarVectorNudos();
+            return EvaluarPunto(t, nudos);
+        }
+
+        /// <summary>
+        /// Obtiene el vector de nudos para la variante actual
+        /// </summary>
+        /// <returns>Vector de nudos</returns>
+        public List<float> ObtenerVectorNudos()
+        {
+            return GenerarVectorNudos();
+        }
+
+        /// <summary>
+        /// Obtiene el dominio paramétrico válido de la curva
+        /// </summary>
+        /// <returns>Tupla con (tMin, tMax)</returns>
+        public (float tMin, float tMax) ObtenerDominio()
+        {
+            if (!EsValida) return (0f, 1f);
+            var nudos = GenerarVectorNudos();
+            return ObtenerDominioParametrico(nudos);
+        }
+
+        #endregion
+
+        #region Métodos Privados
+
+        /// <summary>
+        /// Evalúa un punto usando el algoritmo de De Boor
+        /// </summary>
+        private PointF EvaluarPunto(float t, List<float> nudos)
+        {
+            int span = EncontrarSpan(t, nudos);
+            var puntosBoor = InicializarPuntosDeBoor(span);
+            
+            // Algoritmo de De Boor - interpolación recursiva
+            for (int r = 1; r <= Grado; r++)
+            {
+                for (int j = Grado; j >= r; j--)
+                {
+                    float alpha = CalcularAlpha(span, j, r, t, nudos);
+                    puntosBoor[j] = InterpolacionLineal(puntosBoor[j - 1], puntosBoor[j], alpha);
+                }
+            }
+            
+            return puntosBoor[Grado];
+        }
+
+        /// <summary>
+        /// Genera el vector de nudos según la variante seleccionada
+        /// </summary>
+        private List<float> GenerarVectorNudos()
+        {
+            int n = PuntosControl.Count - 1; // Índice del último punto de control
+            int p = Grado;
+            int m = n + p + 1; // Número de nudos - 1
+
+            var nudos = new List<float>();
+
+            if (Variante == BSplineVariant.CubicaOpenUniform)
+            {
+                // Open Uniform: múltiples nudos en los extremos
+                // Primeros p+1 nudos = 0
+                for (int i = 0; i <= p; i++)
+                {
+                    nudos.Add(0f);
+                }
+                
+                // Nudos internos distribuidos uniformemente
+                for (int i = p + 1; i <= n; i++)
+                {
+                    nudos.Add((float)(i - p) / (n - p + 1));
+                }
+                
+                // Últimos p+1 nudos = 1
+                for (int i = n + 1; i <= m; i++)
+                {
+                    nudos.Add(1f);
+                }
+            }
+            else // CubicaPeriodica
+            {
+                // Periódica: nudos uniformemente espaciados con extensión para periodicidad
+                // Para una B-spline periódica, necesitamos m = n + 1 nudos
+                // más p nudos adicionales para manejar la periodicidad
+                
+                int totalNudos = n + p + 2; // Tamaño total del vector de nudos
+                
+                // Generar nudos base uniformemente distribuidos
+                for (int i = 0; i < totalNudos; i++)
+                {
+                    nudos.Add((float)i / (n + 1)); // Distribución uniforme
+                }
+            }
+
+            return nudos;
+        }
+
+        /// <summary>
+        /// Inicializa los puntos de control relevantes para el algoritmo de De Boor
+        /// </summary>
+        private PointF[] InicializarPuntosDeBoor(int span)
+        {
+            var puntos = new PointF[Grado + 1];
+            
+            if (Variante == BSplineVariant.CubicaOpenUniform)
+            {
+                // Open uniform: usar índices normales con clampeo
+                for (int j = 0; j <= Grado; j++)
+                {
+                    int indice = span - Grado + j;
+                    // Asegurar que el índice esté en rango válido
+                    indice = Math.Max(0, Math.Min(PuntosControl.Count - 1, indice));
+                    puntos[j] = PuntosControl[indice];
+                }
+            }
+            else // CubicaPeriodica
+            {
+                // Periódica: usar índices cíclicos (wrapping)
+                int n = PuntosControl.Count;
+                for (int j = 0; j <= Grado; j++)
+                {
+                    int indice = span - Grado + j;
+                    
+                    // Aplicar wrapping cíclico para periodicidad
+                    while (indice < 0) indice += n;
+                    while (indice >= n) indice -= n;
+                    
+                    puntos[j] = PuntosControl[indice];
+                }
+            }
+            
+            return puntos;
+        }
+
+        /// <summary>
+        /// Encuentra el span (intervalo) del parámetro t en el vector de nudos
+        /// </summary>
+        private int EncontrarSpan(float t, List<float> nudos)
+        {
+            int n = PuntosControl.Count - 1;
+            int p = Grado;
+
+            if (Variante == BSplineVariant.CubicaOpenUniform)
+            {
+                // Casos especiales en los extremos para open uniform
+                if (t >= nudos[n + 1]) return n;
+                if (t <= nudos[p]) return p;
+            }
+            else // CubicaPeriodica
+            {
+                // Para periódica, manejar t fuera del rango [0,1] con módulo
+                while (t < 0) t += 1f;
+                while (t >= 1) t -= 1f;
+                
+                // Ajustar para el dominio de nudos
+                t = t * (n + 1); // Escalar al rango de nudos
+                
+                // Encontrar span en el rango válido
+                for (int i = p; i <= n; i++)
+                {
+                    if (t >= nudos[i] && t < nudos[i + 1])
+                        return i;
+                }
+                
+                return n; // Caso extremo
+            }
+
+            // Búsqueda binaria para open uniform
+            int low = p;
+            int high = n + 1;
+            int mid = (low + high) / 2;
+
+            while (t < nudos[mid] || t >= nudos[mid + 1])
+            {
+                if (t < nudos[mid])
+                    high = mid;
+                else
+                    low = mid;
+                mid = (low + high) / 2;
+            }
+
+            return mid;
+        }
+
+        /// <summary>
+        /// Calcula el factor de interpolación alpha para el algoritmo de De Boor
+        /// </summary>
+        private float CalcularAlpha(int span, int j, int r, float t, List<float> nudos)
+        {
+            int i = span - Grado + j;
+            float denominador = nudos[i + Grado + 1 - r] - nudos[i];
+            
+            if (Math.Abs(denominador) < 1e-10f) // Evitar división por cero
+                return 0f;
+            
+            return (t - nudos[i]) / denominador;
+        }
+
+        /// <summary>
+        /// Interpolación lineal entre dos puntos
+        /// </summary>
+        private PointF InterpolacionLineal(PointF p0, PointF p1, float alpha)
+        {
+            float x = (1f - alpha) * p0.X + alpha * p1.X;
+            float y = (1f - alpha) * p0.Y + alpha * p1.Y;
+            return new PointF(x, y);
+        }
+
+        /// <summary>
+        /// Obtiene el dominio paramétrico válido de la curva
+        /// </summary>
+        private (float tMin, float tMax) ObtenerDominioParametrico(List<float> nudos)
+        {
+            int n = PuntosControl.Count - 1;
+            int p = Grado;
+            
+            if (Variante == BSplineVariant.CubicaOpenUniform)
+            {
+                // El dominio válido para evaluación está entre nudos[p] y nudos[n+1]
+                float tMin = nudos[p];
+                float tMax = nudos[n + 1];
+                return (tMin, tMax);
+            }
+            else // CubicaPeriodica
+            {
+                // Para periódica, el dominio es típicamente [0, 1]
+                // pero podemos usar un rango más amplio para mostrar la periodicidad
+                return (0f, 1f);
+            }
+        }
+
+        #endregion
+
+        #region Métodos de Utilidad
+
+        /// <summary>
+        /// Obtiene información detallada sobre la curva para debugging
+        /// </summary>
+        public string ObtenerInformacion()
+        {
+            if (!EsValida) return "Curva no válida - necesita al menos " + (Grado + 1) + " puntos";
+
+            var nudos = GenerarVectorNudos();
+            var (tMin, tMax) = ObtenerDominio();
+
+            string info = $"B-Spline Cúbica\n" +
+                         $"Variante: {Variante}\n" +
+                         $"Puntos de control: {NumeroPuntos}\n" +
+                         $"Grado: {Grado}\n" +
+                         $"Vector de nudos: [{string.Join(", ", nudos.ConvertAll(x => x.ToString("F3")))}]\n" +
+                         $"Dominio: [{tMin:F3}, {tMax:F3}]";
+
+            // Información específica para cada variante
+            if (Variante == BSplineVariant.CubicaPeriodica)
+            {
+                info += "\n\nCaracterísticas Periódicas:";
+                info += "\n- Continuidad en los extremos";
+                info += "\n- Puntos de control se extienden cíclicamente";
+                info += "\n- Curva 'cierra' suavemente";
+            }
+            else
+            {
+                info += "\n\nCaracterísticas Open Uniform:";
+                info += "\n- Curva pasa cerca de primer y último punto";
+                info += "\n- Nudos múltiples en extremos";
+                info += "\n- No hay continuidad cíclica";
+            }
+
+            return info;
+        }
+
+        /// <summary>
+        /// Verifica si la implementación periódica está funcionando correctamente
+        /// </summary>
+        public bool VerificarPeriodicidad()
+        {
+            if (Variante != BSplineVariant.CubicaPeriodica || !EsValida)
+                return false;
+
+            try
+            {
+                // Evaluar en t=0 y t=1 para verificar continuidad
+                var puntoInicio = EvaluarPunto(0f);
+                var puntoFin = EvaluarPunto(1f);
+                
+                // La distancia entre inicio y fin debería ser pequeña para una curva periódica bien implementada
+                float dx = puntoFin.X - puntoInicio.X;
+                float dy = puntoFin.Y - puntoInicio.Y;
+                float distancia = (float)Math.Sqrt(dx * dx + dy * dy);
+                
+                // Si la distancia es menor a un umbral, consideramos que hay continuidad
+                return distancia < 50f; // Umbral ajustable según el tamaño de la curva
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Obtiene estadísticas de continuidad para curvas periódicas
+        /// </summary>
+        public string ObtenerEstadisticasPeriodicidad()
+        {
+            if (Variante != BSplineVariant.CubicaPeriodica || !EsValida)
+                return "No aplicable - no es una curva periódica válida";
+
+            try
+            {
+                var puntoInicio = EvaluarPunto(0f);
+                var puntoFin = EvaluarPunto(1f);
+                
+                float dx = puntoFin.X - puntoInicio.X;
+                float dy = puntoFin.Y - puntoInicio.Y;
+                float distancia = (float)Math.Sqrt(dx * dx + dy * dy);
+                
+                string resultado = $"Análisis de Periodicidad:\n";
+                resultado += $"Punto inicial (t=0): ({puntoInicio.X:F2}, {puntoInicio.Y:F2})\n";
+                resultado += $"Punto final (t=1): ({puntoFin.X:F2}, {puntoFin.Y:F2})\n";
+                resultado += $"Distancia entre extremos: {distancia:F2} px\n";
+                
+                if (distancia < 20f)
+                    resultado += "✓ Excelente continuidad periódica";
+                else if (distancia < 50f)
+                    resultado += "⚠ Continuidad periódica aceptable";
+                else
+                    resultado += "✗ Continuidad periódica deficiente";
+                
+                return resultado;
+            }
+            catch (Exception ex)
+            {
+                return $"Error evaluando periodicidad: {ex.Message}";
+            }
+        }
+
+        /// <summary>
+        /// Valida si un parámetro t está en el dominio válido
+        /// </summary>
+        public bool EsParametroValido(float t)
+        {
+            try
+            {
+                var (tMin, tMax) = ObtenerDominio();
+                
+                if (Variante == BSplineVariant.CubicaPeriodica)
+                {
+                    // Para periódicas, aceptamos cualquier t ya que es cíclico
+                    return true;
+                }
+                else
+                {
+                    // Para open uniform, verificar que esté en el dominio válido
+                    return t >= tMin && t <= tMax;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        #endregion
+    }
+}

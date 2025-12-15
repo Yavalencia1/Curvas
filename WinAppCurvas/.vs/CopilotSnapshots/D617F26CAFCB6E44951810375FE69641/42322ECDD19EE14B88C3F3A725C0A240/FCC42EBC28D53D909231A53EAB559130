@@ -1,0 +1,155 @@
+﻿namespace WinAppCurvas
+{
+    partial class frmBezier
+    {
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.trackBarT = new System.Windows.Forms.TrackBar();
+            this.btnLimpiar = new System.Windows.Forms.Button();
+            this.btnAnimar = new System.Windows.Forms.Button();
+            this.lblInfo = new System.Windows.Forms.Label();
+            this.lblT = new System.Windows.Forms.Label();
+            this.chkMostrarPasos = new System.Windows.Forms.CheckBox();
+            this.timer1 = new System.Windows.Forms.Timer();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trackBarT)).BeginInit();
+            this.SuspendLayout();
+            // 
+            // pictureBox1
+            // 
+            this.pictureBox1.BackColor = System.Drawing.Color.White;
+            this.pictureBox1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pictureBox1.Location = new System.Drawing.Point(12, 12);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(800, 600);
+            this.pictureBox1.TabIndex = 0;
+            this.pictureBox1.TabStop = false;
+            this.pictureBox1.Paint += new System.Windows.Forms.PaintEventHandler(this.pictureBox1_Paint);
+            this.pictureBox1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.pictureBox1_MouseClick);
+            // 
+            // trackBarT
+            // 
+            this.trackBarT.Location = new System.Drawing.Point(12, 630);
+            this.trackBarT.Maximum = 100;
+            this.trackBarT.Name = "trackBarT";
+            this.trackBarT.Size = new System.Drawing.Size(600, 45);
+            this.trackBarT.TabIndex = 1;
+            this.trackBarT.TickFrequency = 5;
+            this.trackBarT.Scroll += new System.EventHandler(this.trackBarT_Scroll);
+            // 
+            // btnLimpiar
+            // 
+            this.btnLimpiar.Location = new System.Drawing.Point(630, 630);
+            this.btnLimpiar.Name = "btnLimpiar";
+            this.btnLimpiar.Size = new System.Drawing.Size(90, 30);
+            this.btnLimpiar.TabIndex = 2;
+            this.btnLimpiar.Text = "Limpiar";
+            this.btnLimpiar.UseVisualStyleBackColor = true;
+            this.btnLimpiar.Click += new System.EventHandler(this.btnLimpiar_Click);
+            // 
+            // btnAnimar
+            // 
+            this.btnAnimar.Location = new System.Drawing.Point(722, 630);
+            this.btnAnimar.Name = "btnAnimar";
+            this.btnAnimar.Size = new System.Drawing.Size(90, 30);
+            this.btnAnimar.TabIndex = 3;
+            this.btnAnimar.Text = "Animar";
+            this.btnAnimar.UseVisualStyleBackColor = true;
+            this.btnAnimar.Click += new System.EventHandler(this.btnAnimar_Click);
+            // 
+            // lblInfo
+            // 
+            this.lblInfo.AutoSize = true;
+            this.lblInfo.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblInfo.Location = new System.Drawing.Point(12, 680);
+            this.lblInfo.Name = "lblInfo";
+            this.lblInfo.Size = new System.Drawing.Size(350, 15);
+            this.lblInfo.TabIndex = 4;
+            this.lblInfo.Text = "Haga clic en 4 puntos para crear la curva de Bézier";
+            // 
+            // lblT
+            // 
+            this.lblT.AutoSize = true;
+            this.lblT.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblT.Location = new System.Drawing.Point(12, 615);
+            this.lblT.Name = "lblT";
+            this.lblT.Size = new System.Drawing.Size(55, 15);
+            this.lblT.TabIndex = 5;
+            this.lblT.Text = "t = 0.00";
+            // 
+            // chkMostrarPasos
+            // 
+            this.chkMostrarPasos.AutoSize = true;
+            this.chkMostrarPasos.Checked = true;
+            this.chkMostrarPasos.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkMostrarPasos.Location = new System.Drawing.Point(630, 670);
+            this.chkMostrarPasos.Name = "chkMostrarPasos";
+            this.chkMostrarPasos.Size = new System.Drawing.Size(182, 17);
+            this.chkMostrarPasos.TabIndex = 6;
+            this.chkMostrarPasos.Text = "Mostrar pasos del algoritmo";
+            this.chkMostrarPasos.UseVisualStyleBackColor = true;
+            this.chkMostrarPasos.CheckedChanged += new System.EventHandler(this.chkMostrarPasos_CheckedChanged);
+            // 
+            // timer1
+            // 
+            this.timer1.Interval = 30;
+            this.timer1.Tick += new System.EventHandler(this.timer1_Tick);
+            // 
+            // frmBezier
+            // 
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.ClientSize = new System.Drawing.Size(824, 707);
+            this.Controls.Add(this.chkMostrarPasos);
+            this.Controls.Add(this.lblT);
+            this.Controls.Add(this.lblInfo);
+            this.Controls.Add(this.btnAnimar);
+            this.Controls.Add(this.btnLimpiar);
+            this.Controls.Add(this.trackBarT);
+            this.Controls.Add(this.pictureBox1);
+            this.Name = "frmBezier";
+            this.Text = "Algoritmo de De Casteljau - Curva de Bézier Cúbica";
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trackBarT)).EndInit();
+            this.ResumeLayout(false);
+            this.PerformLayout();
+
+        }
+
+        #endregion
+
+        private System.Windows.Forms.PictureBox pictureBox1;
+        private System.Windows.Forms.TrackBar trackBarT;
+        private System.Windows.Forms.Button btnLimpiar;
+        private System.Windows.Forms.Button btnAnimar;
+        private System.Windows.Forms.Label lblInfo;
+        private System.Windows.Forms.Label lblT;
+        private System.Windows.Forms.CheckBox chkMostrarPasos;
+        private System.Windows.Forms.Timer timer1;
+    }
+}

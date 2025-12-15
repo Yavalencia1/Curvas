@@ -1,0 +1,74 @@
+﻿# Algoritmo de De Casteljau - Curva de Bézier Cúbica
+
+## Descripción
+Esta aplicación implementa el **Algoritmo de De Casteljau** para generar curvas de Bézier cúbicas (con 4 puntos de control). El algoritmo subdivide recursivamente la curva mediante interpolación lineal.
+
+## Características Implementadas
+
+### 1. **Colocación Interactiva de Puntos**
+   - Haz clic en el área blanca para colocar hasta 4 puntos de control (P0, P1, P2, P3)
+   - Los puntos se muestran en color rojo con sus etiquetas
+
+### 2. **Visualización de la Curva de Bézier**
+   - Una vez que coloques los 4 puntos, se dibuja automáticamente la curva completa en azul
+   - Las líneas grises punteadas conectan los puntos de control
+
+### 3. **Algoritmo de De Casteljau Visualizado**
+   - Usa el control deslizante (TrackBar) para variar el parámetro **t** de 0.00 a 1.00
+   - Se visualizan los pasos intermedios del algoritmo con diferentes colores:
+     - **Verde**: Primera interpolación (entre P0-P1, P1-P2, P2-P3)
+     - **Naranja**: Segunda interpolación
+     - **Púrpura**: Tercera interpolación
+   - El punto final (el punto en la curva para ese valor de t) se resalta en azul
+
+### 4. **Animación**
+   - Presiona el botón **"Animar"** para ver cómo el algoritmo genera toda la curva
+   - La animación recorre el parámetro t de 0 a 1 y viceversa
+   - Presiona **"Detener"** para pausar la animación
+
+### 5. **Controles Adicionales**
+   - **Limpiar**: Borra todos los puntos y reinicia la aplicación
+   - **Mostrar pasos del algoritmo**: Checkbox para activar/desactivar la visualización de los pasos intermedios
+
+## Cómo Usar
+
+1. Ejecuta la aplicación y abre el formulario desde el menú **Curvas** ? **Bezier**
+2. Haz clic en 4 puntos diferentes en el área blanca para crear la curva
+3. Mueve el control deslizante para ver cómo funciona el algoritmo de De Casteljau
+4. Presiona **"Animar"** para ver una animación automática
+5. Experimenta con diferentes configuraciones de puntos
+
+## Algoritmo de De Casteljau
+
+El algoritmo funciona de la siguiente manera:
+
+Para un parámetro t ? [0, 1]:
+
+1. **Nivel 1**: Interpola linealmente entre pares consecutivos de puntos de control:
+   - Q0 = (1-t)·P0 + t·P1
+   - Q1 = (1-t)·P1 + t·P2
+   - Q2 = (1-t)·P2 + t·P3
+
+2. **Nivel 2**: Interpola entre los puntos del nivel 1:
+   - R0 = (1-t)·Q0 + t·Q1
+   - R1 = (1-t)·Q1 + t·Q2
+
+3. **Nivel 3**: Interpola entre los puntos del nivel 2:
+   - B(t) = (1-t)·R0 + t·R1
+
+Este proceso recursivo genera el punto B(t) en la curva de Bézier.
+
+## Características Técnicas
+
+- **Lenguaje**: C# 7.3
+- **Framework**: .NET Framework 4.8
+- **Gráficos**: System.Drawing con antialiasing
+- **Técnica**: Double buffering para evitar parpadeos
+- **Interfaz**: Windows Forms
+
+## Ventajas del Algoritmo de De Casteljau
+
+1. Numéricamente estable
+2. Geométricamente intuitivo
+3. Permite subdivisión fácil de la curva
+4. No requiere cálculo de potencias (a diferencia de la forma de Bernstein)

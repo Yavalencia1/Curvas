@@ -1,0 +1,106 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Drawing;
+
+namespace WinAppCurvas
+{
+    /// <summary>
+    /// Implementa curvas B-Spline. Soporta variante cúbica uniforme (open uniform) y periódica.
+    /// </summary>
+    public class BSplineCurve
+    {
+        public enum BSplineVariant
+        {
+            CubicaOpenUniform,
+            CubicaPeriodica
+        }
+
+        public List<PointF> PuntosControl { get; private set; } = new List<PointF>();
+        public BSplineVariant Variante { get; set; } = BSplineVariant.CubicaOpenUniform;
+
+        public int Grado { get; set; } = 3; // cúbica
+
+        public void AgregarPunto(PointF p) => PuntosControl.Add(p);
+        public void AgregarPunto(float x, float y) => PuntosControl.Add(new PointF(x, y));
+        public void Limpiar() => PuntosControl.Clear();
+        public int NumeroPuntos => PuntosControl.Count;
+        public bool EsValida => PuntosControl.Count >= Grado + 1;
+
+        // Genera la curva evaluando la base de B-spline (De Boor)
+        public List<PointF> GenerarCurva(int numPuntos = 200)
+        {
+            var puntos = new List<PointF>();
+            if (!EsValida) return puntos;
+
+            var n = PuntosControl.Count - 1; // índice máximo
+            int p = Grado;
+            var knots = GenerarNudos(n, p, Variante);
+
+            float t0 = knots[p];
+            float t1 = knots[n + 1];
+            for (int i = 0; i <= numPuntos; i++)
+            {
+                float t = t0 + (t1 - t0) * (i / (float)numPuntos);
+                puntos.Add(DeBoor(PuntosControl, knots, p, t));
+            }
+            return puntos;
+        }
+
+        // Algoritmo de De Boor para evaluar B-spline
+        private static PointF DeBoor(List<PointF> ctrl, List<float> knots, int p, float t)
+        {
+            int k = EncontrarSpan(ctrl.Count - 1, p, t, knots);
+            var d = new PointF[p + 1];
+            for (int j = 0; j <= p; j++)
+            {
+                d[j] = ctrl[k - p + j];
+            }
+            for (int r = 1; r <= p; r++)
+            {
+                for (int j = p; j >= r; j++)
+                {
+                    int i = k - p + j;
+                    float alpha = knots[i + p + 1 - r] - knots[i];
+                    float w = alpha == 0 ? 0 : (t - knots[i]) / alpha;
+                    d[j] = new PointF(
+                        (1 - w) * d[j - 1].X + w * d[j].X,
+                        (1 - w) * d[j - 1].Y + w * d[j].Y
+                    );
+                }
+            }
+            return d[p];
+        }
+
+        private static int EncontrarSpan(int n, int p, float t, List<float> knots)
+        {
+            // Manejo extremos
+            if (t >= knots[n + 1]) return n;
+            if (t <= knots[p]) return p;
+            int low = p, high = n + 1, mid = (low + high) / 2;
+            while (t < knots[mid] || t >= knots[mid + 1])
+            {
+                if (t < knots[mid]) high = mid; else low = mid;
+                mid = (low + high) / 2;
+            }
+            return mid;
+        }
+
+        private static List<float> GenerarNudos(int n, int p, BSplineVariant variant)
+        {
+            int m = n + p + 1; // tamaño de vector de nudos
+            var U = new List<float>(new float[m + 1]);
+            if (variant == BSplineVariant.CubicaOpenUniform)
+            {
+                // open uniform: primeros p+1 en 0, últimos p+1 en 1, resto uniforme
+                for (int i = 0; i <= p; i++) U[i] = 0f;
+                for (int i = p + 1; i <= n; i++) U[i] = (i - p) / (float)(n - p + 1);
+                for (int i = n + 1; i <= m; i++) U[i] = 1f;
+            }
+            else // periódica (uniforme)
+            {
+                for (int i = 0; i <= m; i++) U[i] = i / (float)m;
+            }
+            return U;
+        }
+    }
+}

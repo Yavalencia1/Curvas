@@ -1,0 +1,11 @@
+C:\Users\Usuario\Documents\GRAFICA\UNIDAD II\WinAppCurvas\WinAppCurvas\bin\Debug\WinAppCurvas.exe.config
+C:\Users\Usuario\Documents\GRAFICA\UNIDAD II\WinAppCurvas\WinAppCurvas\bin\Debug\WinAppCurvas.exe
+C:\Users\Usuario\Documents\GRAFICA\UNIDAD II\WinAppCurvas\WinAppCurvas\bin\Debug\WinAppCurvas.pdb
+C:\Users\Usuario\Documents\GRAFICA\UNIDAD II\WinAppCurvas\WinAppCurvas\obj\Debug\WinAppCurvas.csproj.AssemblyReference.cache
+C:\Users\Usuario\Documents\GRAFICA\UNIDAD II\WinAppCurvas\WinAppCurvas\obj\Debug\WinAppCurvas.frmHome.resources
+C:\Users\Usuario\Documents\GRAFICA\UNIDAD II\WinAppCurvas\WinAppCurvas\obj\Debug\WinAppCurvas.Properties.Resources.resources
+C:\Users\Usuario\Documents\GRAFICA\UNIDAD II\WinAppCurvas\WinAppCurvas\obj\Debug\WinAppCurvas.csproj.GenerateResource.cache
+C:\Users\Usuario\Documents\GRAFICA\UNIDAD II\WinAppCurvas\WinAppCurvas\obj\Debug\WinAppCurvas.csproj.CoreCompileInputs.cache
+C:\Users\Usuario\Documents\GRAFICA\UNIDAD II\WinAppCurvas\WinAppCurvas\obj\Debug\WinAppCurvas.exe
+C:\Users\Usuario\Documents\GRAFICA\UNIDAD II\WinAppCurvas\WinAppCurvas\obj\Debug\WinAppCurvas.pdb
+C:\Users\Usuario\Documents\GRAFICA\UNIDAD II\WinAppCurvas\WinAppCurvas\obj\Debug\WinAppCurvas.exe.config

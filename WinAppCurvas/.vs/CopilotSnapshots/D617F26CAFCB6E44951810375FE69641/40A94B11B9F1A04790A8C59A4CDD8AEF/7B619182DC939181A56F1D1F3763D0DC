@@ -1,0 +1,374 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Drawing;
+
+namespace WinAppCurvas
+{
+    public class BSplineCurve
+    {
+        public enum BSplineVariant
+        {
+            CubicaOpenUniform,
+            CubicaPeriodica
+        }
+
+        public List<PointF> PuntosControl { get; private set; } = new List<PointF>();
+        public BSplineVariant Variante { get; set; } = BSplineVariant.CubicaOpenUniform;
+        public int Grado { get; set; } = 3;
+
+        public int NumeroPuntos => PuntosControl.Count;
+        public bool EsValida => PuntosControl.Count >= Grado + 1;
+
+        public void AgregarPunto(PointF p) => PuntosControl.Add(p);
+        public void AgregarPunto(float x, float y) => PuntosControl.Add(new PointF(x, y));
+        public void Limpiar() => PuntosControl.Clear();
+
+        public List<PointF> GenerarCurva(int numPuntos = 200)
+        {
+            var puntos = new List<PointF>();
+            if (!EsValida) return puntos;
+
+            if (Variante == BSplineVariant.CubicaPeriodica)
+            {
+                return GenerarCurvaPeriodica(numPuntos);
+            }
+            else
+            {
+                return GenerarCurvaOpenUniform(numPuntos);
+            }
+        }
+
+        private List<PointF> GenerarCurvaOpenUniform(int numPuntos)
+        {
+            var puntos = new List<PointF>();
+            var nudos = GenerarVectorNudosOpenUniform();
+            var (tMin, tMax) = ObtenerDominioOpenUniform(nudos);
+
+            for (int i = 0; i <= numPuntos; i++)
+            {
+                float t = tMin + (tMax - tMin) * (i / (float)numPuntos);
+                try
+                {
+                    var punto = EvaluarDeBoorOpenUniform(t, nudos);
+                    puntos.Add(punto);
+                }
+                catch
+                {
+                    continue;
+                }
+            }
+            return puntos;
+        }
+
+        private List<PointF> GenerarCurvaPeriodica(int numPuntos)
+        {
+            var puntos = new List<PointF>();
+            int n = PuntosControl.Count;
+
+            for (int i = 0; i < numPuntos; i++)
+            {
+                float t = (float)i / numPuntos;
+                var punto = EvaluarBSplinePeriodica(t);
+                puntos.Add(punto);
+            }
+
+            // Cerrar la curva agregando el primer punto al final
+            if (puntos.Count > 0)
+            {
+                puntos.Add(puntos[0]);
+            }
+
+            return puntos;
+        }
+
+        private PointF EvaluarBSplinePeriodica(float t)
+        {
+            int n = PuntosControl.Count;
+            float x = 0, y = 0;
+
+            // Evaluar usando las funciones base B-spline cúbicas periódicas
+            for (int i = 0; i < n; i++)
+            {
+                float basis = FuncionBaseBSplineCubicaPeriodica(t, i, n);
+                x += basis * PuntosControl[i].X;
+                y += basis * PuntosControl[i].Y;
+            }
+
+            return new PointF(x, y);
+        }
+
+        private float FuncionBaseBSplineCubicaPeriodica(float t, int i, int n)
+        {
+            // t está en [0, 1], escalamos al dominio [0, n]
+            float u = t * n;
+
+            // Calculamos las funciones base B-spline cúbicas usando diferencias divididas
+            float[] T = new float[4];
+            for (int j = 0; j < 4; j++)
+            {
+                T[j] = (i + j - 1) % n;
+                if (T[j] < 0) T[j] += n;
+            }
+
+            // Ordenar los nudos para la evaluación correcta
+            Array.Sort(T);
+
+            // Función base usando el algoritmo de De Boor adaptado para periodicidad
+            return CalcularFuncionBaseCubica(u % n, T, i, n);
+        }
+
+        private float CalcularFuncionBaseCubica(float u, float[] nudos, int indice, int n)
+        {
+            // Para B-spline cúbica, usamos la fórmula estándar adaptada para periodicidad
+            float t0 = indice;
+            float t1 = (indice + 1) % n;
+            float t2 = (indice + 2) % n;
+            float t3 = (indice + 3) % n;
+
+            // Ajustar para continuidad cíclica
+            if (t1 < t0) t1 += n;
+            if (t2 < t1) t2 += n;
+            if (t3 < t2) t3 += n;
+
+            // Normalizar u al rango local
+            while (u < t0) u += n;
+            while (u >= t0 + n) u -= n;
+
+            // B-spline cúbica usando funciones base uniformes
+            if (u >= t0 && u < t1)
+            {
+                float s = (u - t0) / (t1 - t0);
+                return (1 - s) * (1 - s) * (1 - s) / 6.0f;
+            }
+            else if (u >= t1 && u < t2)
+            {
+                float s = (u - t1) / (t2 - t1);
+                return (3 * s * s * s - 6 * s * s + 4) / 6.0f;
+            }
+            else if (u >= t2 && u < t3)
+            {
+                float s = (u - t2) / (t3 - t2);
+                return (-3 * s * s * s + 3 * s * s + 3 * s + 1) / 6.0f;
+            }
+            else if (u >= t3 && u < t0 + 1)
+            {
+                float s = (u - t3) / (t0 + 1 - t3);
+                return s * s * s / 6.0f;
+            }
+
+            return 0.0f;
+        }
+
+        private List<float> GenerarVectorNudosOpenUniform()
+        {
+            int n = PuntosControl.Count - 1;
+            int p = Grado;
+            var nudos = new List<float>();
+
+            for (int i = 0; i <= p; i++)
+                nudos.Add(0f);
+
+            for (int i = p + 1; i <= n; i++)
+                nudos.Add((float)(i - p) / (n - p + 1));
+
+            for (int i = n + 1; i <= n + p + 1; i++)
+                nudos.Add(1f);
+
+            return nudos;
+        }
+
+        private PointF EvaluarDeBoorOpenUniform(float t, List<float> nudos)
+        {
+            int span = EncontrarSpan(t, nudos);
+            var d = new PointF[Grado + 1];
+
+            for (int j = 0; j <= Grado; j++)
+            {
+                int idx = span - Grado + j;
+                idx = Math.Max(0, Math.Min(PuntosControl.Count - 1, idx));
+                d[j] = PuntosControl[idx];
+            }
+
+            for (int r = 1; r <= Grado; r++)
+            {
+                for (int j = Grado; j >= r; j--)
+                {
+                    int idx = span - Grado + j;
+                    float den = nudos[idx + Grado + 1 - r] - nudos[idx];
+                    float alpha = (den == 0) ? 0 : (t - nudos[idx]) / den;
+                    
+                    d[j] = new PointF(
+                        (1 - alpha) * d[j - 1].X + alpha * d[j].X,
+                        (1 - alpha) * d[j - 1].Y + alpha * d[j].Y
+                    );
+                }
+            }
+
+            return d[Grado];
+        }
+
+        private int EncontrarSpan(float t, List<float> nudos)
+        {
+            int n = PuntosControl.Count - 1;
+            int p = Grado;
+
+            if (t >= nudos[n + 1]) return n;
+            if (t <= nudos[p]) return p;
+
+            int low = p, high = n + 1, mid = (low + high) / 2;
+            while (t < nudos[mid] || t >= nudos[mid + 1])
+            {
+                if (t < nudos[mid]) high = mid;
+                else low = mid;
+                mid = (low + high) / 2;
+            }
+            return mid;
+        }
+
+        private (float tMin, float tMax) ObtenerDominioOpenUniform(List<float> nudos)
+        {
+            int n = PuntosControl.Count - 1;
+            return (nudos[Grado], nudos[n + 1]);
+        }
+
+        public PointF EvaluarPunto(float t)
+        {
+            if (!EsValida)
+                throw new InvalidOperationException("Se necesitan al menos " + (Grado + 1) + " puntos de control");
+
+            if (Variante == BSplineVariant.CubicaPeriodica)
+            {
+                return EvaluarBSplinePeriodica(t);
+            }
+            else
+            {
+                var nudos = GenerarVectorNudosOpenUniform();
+                return EvaluarDeBoorOpenUniform(t, nudos);
+            }
+        }
+
+        public List<float> ObtenerVectorNudos()
+        {
+            if (Variante == BSplineVariant.CubicaPeriodica)
+            {
+                var nudos = new List<float>();
+                int n = PuntosControl.Count;
+                for (int i = 0; i < n + Grado + 1; i++)
+                    nudos.Add((float)i / n);
+                return nudos;
+            }
+            else
+            {
+                return GenerarVectorNudosOpenUniform();
+            }
+        }
+
+        public (float tMin, float tMax) ObtenerDominio()
+        {
+            if (!EsValida) return (0f, 1f);
+
+            if (Variante == BSplineVariant.CubicaPeriodica)
+            {
+                return (0f, 1f);
+            }
+            else
+            {
+                var nudos = GenerarVectorNudosOpenUniform();
+                return ObtenerDominioOpenUniform(nudos);
+            }
+        }
+
+        public bool EsParametroValido(float t)
+        {
+            if (Variante == BSplineVariant.CubicaPeriodica)
+            {
+                return true;
+            }
+            else
+            {
+                try
+                {
+                    var (tMin, tMax) = ObtenerDominio();
+                    return t >= tMin && t <= tMax;
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+        }
+
+        public bool VerificarPeriodicidad()
+        {
+            if (Variante != BSplineVariant.CubicaPeriodica || !EsValida)
+                return false;
+
+            try
+            {
+                var puntoInicio = EvaluarPunto(0f);
+                var puntoFin = EvaluarPunto(1f);
+
+                float dx = puntoFin.X - puntoInicio.X;
+                float dy = puntoFin.Y - puntoInicio.Y;
+                float distancia = (float)Math.Sqrt(dx * dx + dy * dy);
+
+                return distancia < 1f;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public string ObtenerEstadisticasPeriodicidad()
+        {
+            if (Variante != BSplineVariant.CubicaPeriodica || !EsValida)
+                return "No aplicable - no es una curva periodica valida";
+
+            try
+            {
+                var puntoInicio = EvaluarPunto(0f);
+                var puntoFin = EvaluarPunto(1f);
+
+                float dx = puntoFin.X - puntoInicio.X;
+                float dy = puntoFin.Y - puntoInicio.Y;
+                float distancia = (float)Math.Sqrt(dx * dx + dy * dy);
+
+                string resultado = $"Analisis de Periodicidad:\n";
+                resultado += $"Punto inicial (t=0): ({puntoInicio.X:F2}, {puntoInicio.Y:F2})\n";
+                resultado += $"Punto final (t=1): ({puntoFin.X:F2}, {puntoFin.Y:F2})\n";
+                resultado += $"Distancia entre extremos: {distancia:F2} px\n";
+
+                if (distancia < 1f)
+                    resultado += "Continuidad periodica excelente";
+                else if (distancia < 5f)
+                    resultado += "Continuidad periodica buena";
+                else
+                    resultado += "Continuidad periodica deficiente";
+
+                return resultado;
+            }
+            catch (Exception ex)
+            {
+                return $"Error evaluando periodicidad: {ex.Message}";
+            }
+        }
+
+        public string ObtenerInformacion()
+        {
+            if (!EsValida) return "Curva no valida - necesita al menos " + (Grado + 1) + " puntos";
+
+            var nudos = ObtenerVectorNudos();
+            var (tMin, tMax) = ObtenerDominio();
+
+            string info = $"B-Spline Cubica\n" +
+                         $"Variante: {Variante}\n" +
+                         $"Puntos de control: {NumeroPuntos}\n" +
+                         $"Grado: {Grado}\n" +
+                         $"Vector de nudos: [{string.Join(", ", nudos.ConvertAll(x => x.ToString("F3")))}]\n" +
+                         $"Dominio: [{tMin:F3}, {tMax:F3}]";
+
+            return info;
+        }
+    }
+}

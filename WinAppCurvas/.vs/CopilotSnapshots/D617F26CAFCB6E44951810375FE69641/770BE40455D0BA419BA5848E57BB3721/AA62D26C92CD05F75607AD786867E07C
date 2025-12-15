@@ -1,0 +1,87 @@
+﻿namespace WinAppCurvas
+{
+    partial class frmBSpline
+    {
+        private System.ComponentModel.IContainer components = null;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null)) components.Dispose();
+            base.Dispose(disposing);
+        }
+
+        private void InitializeComponent()
+        {
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.btnLimpiar = new System.Windows.Forms.Button();
+            this.lblInfo = new System.Windows.Forms.Label();
+            this.cmbVarianteBSpline = new System.Windows.Forms.ComboBox();
+            this.lblVariante = new System.Windows.Forms.Label();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
+            this.SuspendLayout();
+            // pictureBox1
+            this.pictureBox1.BackColor = System.Drawing.Color.White;
+            this.pictureBox1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pictureBox1.Location = new System.Drawing.Point(12, 12);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(800, 600);
+            this.pictureBox1.TabIndex = 0;
+            this.pictureBox1.TabStop = false;
+            this.pictureBox1.Paint += new System.Windows.Forms.PaintEventHandler(this.pictureBox1_Paint);
+            this.pictureBox1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.pictureBox1_MouseClick);
+            // btnLimpiar
+            this.btnLimpiar.Location = new System.Drawing.Point(722, 630);
+            this.btnLimpiar.Name = "btnLimpiar";
+            this.btnLimpiar.Size = new System.Drawing.Size(90, 30);
+            this.btnLimpiar.TabIndex = 2;
+            this.btnLimpiar.Text = "Limpiar";
+            this.btnLimpiar.UseVisualStyleBackColor = true;
+            this.btnLimpiar.Click += new System.EventHandler(this.btnLimpiar_Click);
+            // lblInfo
+            this.lblInfo.AutoSize = true;
+            this.lblInfo.Location = new System.Drawing.Point(12, 690);
+            this.lblInfo.Name = "lblInfo";
+            this.lblInfo.Size = new System.Drawing.Size(240, 13);
+            this.lblInfo.TabIndex = 4;
+            this.lblInfo.Text = "B-Spline cúbica: haga clic para agregar puntos";
+            // cmbVarianteBSpline
+            this.cmbVarianteBSpline.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbVarianteBSpline.FormattingEnabled = true;
+            this.cmbVarianteBSpline.Items.AddRange(new object[] {
+            "Cúbica Open Uniform",
+            "Cúbica Periódica"});
+            this.cmbVarianteBSpline.Location = new System.Drawing.Point(12, 635);
+            this.cmbVarianteBSpline.Name = "cmbVarianteBSpline";
+            this.cmbVarianteBSpline.Size = new System.Drawing.Size(200, 21);
+            this.cmbVarianteBSpline.TabIndex = 8;
+            this.cmbVarianteBSpline.SelectedIndexChanged += new System.EventHandler(this.cmbVarianteBSpline_SelectedIndexChanged);
+            // lblVariante
+            this.lblVariante.AutoSize = true;
+            this.lblVariante.Location = new System.Drawing.Point(12, 619);
+            this.lblVariante.Name = "lblVariante";
+            this.lblVariante.Size = new System.Drawing.Size(102, 13);
+            this.lblVariante.TabIndex = 10;
+            this.lblVariante.Text = "Variante B-Spline:";
+            // frmBSpline
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.ClientSize = new System.Drawing.Size(824, 715);
+            this.Controls.Add(this.lblVariante);
+            this.Controls.Add(this.cmbVarianteBSpline);
+            this.Controls.Add(this.lblInfo);
+            this.Controls.Add(this.btnLimpiar);
+            this.Controls.Add(this.pictureBox1);
+            this.Name = "frmBSpline";
+            this.Text = "Curva B-Spline";
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
+            this.ResumeLayout(false);
+            this.PerformLayout();
+        }
+
+        private System.Windows.Forms.PictureBox pictureBox1;
+        private System.Windows.Forms.Button btnLimpiar;
+        private System.Windows.Forms.Label lblInfo;
+        private System.Windows.Forms.ComboBox cmbVarianteBSpline;
+        private System.Windows.Forms.Label lblVariante;
+    }
+}

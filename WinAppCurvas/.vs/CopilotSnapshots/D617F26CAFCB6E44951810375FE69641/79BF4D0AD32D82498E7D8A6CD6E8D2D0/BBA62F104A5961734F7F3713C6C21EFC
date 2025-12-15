@@ -1,0 +1,77 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace WinAppCurvas
+{
+    public partial class frmBSpline : Form
+    {
+        private BSplineCurve curva;
+
+        public frmBSpline()
+        {
+            InitializeComponent();
+            this.DoubleBuffered = true;
+            curva = new BSplineCurve();
+            cmbVarianteBSpline.SelectedIndex = 0;
+        }
+
+        private void pictureBox1_MouseClick(object sender, MouseEventArgs e)
+        {
+            curva.AgregarPunto(e.X, e.Y);
+            lblInfo.Text = $"B-Spline cúbica: puntos = {curva.NumeroPuntos} (mínimo 4)";
+            pictureBox1.Invalidate();
+        }
+
+        private void pictureBox1_Paint(object sender, PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+            // dibujar puntos y polígono de control
+            for (int i = 0; i < curva.PuntosControl.Count; i++)
+            {
+                var p = curva.PuntosControl[i];
+                g.FillEllipse(Brushes.Red, p.X - 5, p.Y - 5, 10, 10);
+                g.DrawString("P" + i, new Font("Arial", 10, FontStyle.Bold), Brushes.Black, p.X + 8, p.Y - 8);
+            }
+            if (curva.PuntosControl.Count > 1)
+            {
+                using (Pen penControl = new Pen(Color.LightGray, 1))
+                {
+                    penControl.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
+                    for (int i = 0; i < curva.PuntosControl.Count - 1; i++)
+                    {
+                        g.DrawLine(penControl, curva.PuntosControl[i], curva.PuntosControl[i + 1]);
+                    }
+                }
+            }
+
+            // dibujar curva
+            if (curva.EsValida)
+            {
+                var puntosCurva = curva.GenerarCurva(180);
+                using (Pen penCurva = new Pen(Color.DarkCyan, 2))
+                {
+                    g.DrawLines(penCurva, puntosCurva.ToArray());
+                }
+            }
+        }
+
+        private void btnLimpiar_Click(object sender, EventArgs e)
+        {
+            curva.Limpiar();
+            lblInfo.Text = "B-Spline cúbica: haga clic para agregar puntos";
+            pictureBox1.Invalidate();
+        }
+
+        private void cmbVarianteBSpline_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            curva.Variante = (cmbVarianteBSpline.SelectedIndex == 0)
+                ? BSplineCurve.BSplineVariant.CubicaOpenUniform
+                : BSplineCurve.BSplineVariant.CubicaPeriodica;
+            pictureBox1.Invalidate();
+        }
+    }
+}
